@@ -1,0 +1,17 @@
+{
+  "name": "snackia-3310",
+  "version": "1.0.0",
+  "description": "Retro Nokia 3310 Snake game simulator.",
+  "main": "app.js",
+  "scripts": {
+    "start": "npx http-server -p 8080"
+  },
+  "keywords": [
+    "nokia",
+    "snake",
+    "retro",
+    "game"
+  ],
+  "author": "",
+  "license": "ISC"
+}

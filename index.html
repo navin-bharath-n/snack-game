@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Retro Nokia Snake Game Simulator. Relive the classic Nokia 3310 Snake game with authentic monochrome pixel graphics, monophonic sound effects, and customizable shells.">
+    <title>Snack - Nokia 3310 Retro Game Simulator</title>
+    <link rel="stylesheet" href="index.css">
+    <!-- Google Fonts: VT323 for screen, Outfit for UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;800&family=VT323&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Controls / Theme Customization -->
+        <aside class="sidebar" aria-label="Controls and Customization">
+            <header class="sidebar-header">
+                <h1>SNACKIA 3310</h1>
+                <p class="subtitle">Retro Mobile Simulator</p>
+            </header>
+
+            <section class="control-section">
+                <h2>Customization</h2>
+                <div class="control-group">
+                    <label>Shell Color</label>
+                    <div class="color-picker" id="shell-picker">
+                        <button class="color-btn active" data-color="navy" style="background-color: #1e2d42;" title="Classic Navy" aria-label="Classic Navy"></button>
+                        <button class="color-btn" data-color="charcoal" style="background-color: #333333;" title="Charcoal Black" aria-label="Charcoal Black"></button>
+                        <button class="color-btn" data-color="crimson" style="background-color: #8b0000;" title="Crimson Red" aria-label="Crimson Red"></button>
+                        <button class="color-btn" data-color="yellow" style="background-color: #e5a93b;" title="Sunshine Yellow" aria-label="Sunshine Yellow"></button>
+                        <button class="color-btn" data-color="teal" style="background-color: #008080;" title="Ocean Teal" aria-label="Ocean Teal"></button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Backlight Color</label>
+                    <div class="color-picker" id="backlight-picker">
+                        <button class="color-btn active" data-backlight="classic" style="background-color: #c2d8b4;" title="Classic Green" aria-label="Classic Green"></button>
+                        <button class="color-btn" data-backlight="blue" style="background-color: #aae0ff;" title="Retro Blue" aria-label="Retro Blue"></button>
+                        <button class="color-btn" data-backlight="amber" style="background-color: #ffc482;" title="Amber Gold" aria-label="Amber Gold"></button>
+                        <button class="color-btn" data-backlight="white" style="background-color: #e2e2e2;" title="Ice White" aria-label="Ice White"></button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="control-section">
+                <h2>Key Bindings</h2>
+                <ul class="bindings-list">
+                    <li><kbd>W</kbd> / <kbd>A</kbd> / <kbd>S</kbd> / <kbd>D</kbd> or <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> : Move</li>
+                    <li><kbd>2</kbd> / <kbd>4</kbd> / <kbd>8</kbd> / <kbd>6</kbd> : Move (Nokia style)</li>
+                    <li><kbd>Enter</kbd> / <kbd>Space</kbd> : Menu Select / Pause</li>
+                    <li><kbd>Backspace</kbd> / <kbd>Esc</kbd> : Back / Exit</li>
+                    <li><kbd>M</kbd> : Toggle Mute</li>
+                </ul>
+            </section>
+
+            <section class="control-section audio-controls">
+                <h2>Volume</h2>
+                <div class="volume-slider-container">
+                    <button id="btn-mute" class="icon-btn" title="Toggle Mute" aria-label="Toggle Mute">🔊</button>
+                    <input type="range" id="volume-slider" min="0" max="100" value="50" class="slider" aria-label="Volume">
+                </div>
+            </section>
+        </aside>
+
+        <!-- Main Phone Area -->
+        <main class="phone-wrapper">
+            <div class="nokia-3310 navy" id="phone-device">
+                <!-- Power button on top -->
+                <button class="power-btn" id="btn-power" title="Power On/Off" aria-label="Power Button"></button>
+
+                <!-- Front Shell Bezel & Faceplate -->
+                <div class="faceplate">
+                    <!-- Speaker Grille -->
+                    <div class="speaker-grille">
+                        <div class="speaker-hole"></div>
+                        <div class="speaker-hole"></div>
+                        <div class="speaker-hole"></div>
+                        <div class="speaker-hole"></div>
+                        <div class="speaker-hole"></div>
+                    </div>
+
+                    <!-- Logo -->
+                    <div class="phone-logo">SNACKIA</div>
+
+                    <!-- LCD Screen Area -->
+                    <div class="screen-frame">
+                        <div class="screen-bezel-inner">
+                            <div class="screen-container classic" id="screen-container">
+                                <!-- Screen overlays -->
+                                <div class="screen-scanlines"></div>
+                                <div class="screen-glare"></div>
+                                <div class="screen-backlight"></div>
+                                <!-- Authentic 84x48 Canvas -->
+                                <canvas id="game-canvas" width="84" height="48"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Keyboard navigation area -->
+                    <div class="keypad-nav">
+                        <!-- Left Soft Key -->
+                        <button class="nav-key soft-left" id="btn-menu" aria-label="Left Soft Key (Menu)">
+                            <div class="button-label"></div>
+                        </button>
+                        
+                        <!-- Navi Key (Classic Big Central Button) -->
+                        <button class="nav-key navi-button" id="btn-navi" aria-label="Navi Key (Select)">
+                            <div class="navi-inner"></div>
+                        </button>
+
+                        <!-- Right Soft Key / Clear Key -->
+                        <button class="nav-key soft-right" id="btn-c" aria-label="Right Soft Key (C/Clear)">
+                            <div class="button-label">C</div>
+                        </button>
+
+                        <!-- Scroll Up & Down Keys -->
+                        <div class="scroll-keys">
+                            <button class="nav-key scroll-up" id="btn-scroll-up" aria-label="Scroll Up" title="Scroll Up">▲</button>
+                            <button class="nav-key scroll-down" id="btn-scroll-down" aria-label="Scroll Down" title="Scroll Down">▼</button>
+                        </div>
+                    </div>
+
+                    <!-- Alphanumeric Keypad -->
+                    <div class="keypad-alpha">
+                        <!-- Row 1 -->
+                        <button class="alpha-key" id="btn-key-1" aria-label="1">
+                            <span class="key-num">1</span>
+                            <span class="key-letters">oo</span>
+                        </button>
+                        <button class="alpha-key" id="btn-key-2" aria-label="2 Up">
+                            <span class="key-num">2</span>
+                            <span class="key-letters">abc</span>
+                            <span class="key-arrow">▲</span>
+                        </button>
+                        <button class="alpha-key" id="btn-key-3" aria-label="3">
+                            <span class="key-num">3</span>
+                            <span class="key-letters">def</span>
+                        </button>
+
+                        <!-- Row 2 -->
+                        <button class="alpha-key" id="btn-key-4" aria-label="4 Left">
+                            <span class="key-num">4</span>
+                            <span class="key-letters">ghi</span>
+                            <span class="key-arrow">◀</span>
+                        </button>
+                        <button class="alpha-key" id="btn-key-5" aria-label="5 Ok">
+                            <span class="key-num">5</span>
+                            <span class="key-letters">jkl</span>
+                            <span class="key-center">■</span>
+                        </button>
+                        <button class="alpha-key" id="btn-key-6" aria-label="6 Right">
+                            <span class="key-num">6</span>
+                            <span class="key-letters">mno</span>
+                            <span class="key-arrow">▶</span>
+                        </button>
+
+                        <!-- Row 3 -->
+                        <button class="alpha-key" id="btn-key-7" aria-label="7">
+                            <span class="key-num">7</span>
+                            <span class="key-letters">pqrs</span>
+                        </button>
+                        <button class="alpha-key" id="btn-key-8" aria-label="8 Down">
+                            <span class="key-num">8</span>
+                            <span class="key-letters">tuv</span>
+                            <span class="key-arrow">▼</span>
+                        </button>
+                        <button class="alpha-key" id="btn-key-9" aria-label="9">
+                            <span class="key-num">9</span>
+                            <span class="key-letters">wxyz</span>
+                        </button>
+
+                        <!-- Row 4 -->
+                        <button class="alpha-key" id="btn-key-star" aria-label="Star">
+                            <span class="key-num">*</span>
+                            <span class="key-letters">+</span>
+                        </button>
+                        <button class="alpha-key" id="btn-key-0" aria-label="0 Space">
+                            <span class="key-num">0</span>
+                            <span class="key-letters">_</span>
+                        </button>
+                        <button class="alpha-key" id="btn-key-hash" aria-label="Hash">
+                            <span class="key-num">#</span>
+                            <span class="key-letters">⇧</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Background music / sfx controller script -->
+    <script src="app.js"></script>
+</body>
+</html>
