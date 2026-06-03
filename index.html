@@ -10,6 +10,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;800&family=VT323&display=swap" rel="stylesheet">
+    <!-- Import map for ES modules -->
+    <script type="importmap">
+    {
+        "imports": {
+            "@vercel/speed-insights": "./node_modules/@vercel/speed-insights/dist/index.mjs"
+        }
+    }
+    </script>
 </head>
 <body>
     <div class="app-container">
@@ -208,6 +216,6 @@
     </div>
 
     <!-- Background music / sfx controller script -->
-    <script src="app.js"></script>
+    <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -3,6 +3,10 @@
  * Core Game Engine and Logic
  */
 
+// Import and initialize Vercel Speed Insights
+import { injectSpeedInsights } from '@vercel/speed-insights';
+injectSpeedInsights();
+
 // Screen dimensions
 const GAME_WIDTH = 84;
 const GAME_HEIGHT = 48;
