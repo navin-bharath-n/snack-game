@@ -1414,3 +1414,249 @@ state.current = STATES.POWER_OFF;
 
 // Launch loops
 startAppLoop();
+
+
+/* ============================================================
+   MOBILE CONTEXTUAL HINT / TUTORIAL SYSTEM
+   - Only active when window width <= 600px
+   - Shows animated hints matching game state step-by-step
+   ============================================================ */
+
+const hintBubble    = document.getElementById('hint-bubble');
+const hintIcon      = document.getElementById('hint-icon');
+const hintStep      = document.getElementById('hint-step');
+const hintText      = document.getElementById('hint-text');
+const hintDotsEl    = document.getElementById('hint-dots');
+
+// Tutorial hint definitions, each tied to a game state.
+// `id` is used to prevent repeated identical hints from re-triggering.
+const HINTS = {
+    POWER_OFF: {
+        id: 'power_off',
+        icon: '⚡',
+        step: 'Get Started',
+        text: 'Tap the power button at the top of the phone to turn it on!',
+        glowTarget: 'btn-power',
+        dots: 1,
+        dotIndex: 0
+    },
+    BOOTING: {
+        id: 'booting',
+        icon: '🎵',
+        step: 'Booting...',
+        text: 'Nokia is booting up. That classic tune is playing!',
+        glowTarget: null,
+        dots: 2,
+        dotIndex: 1
+    },
+    MAIN_MENU: {
+        id: 'main_menu',
+        icon: '🕹️',
+        step: 'Main Menu',
+        text: 'Use keys 2 / 8 (or scroll ▲▼) to highlight an option, then press 5 (Navi) to select.',
+        glowTarget: 'btn-navi',
+        dots: 3,
+        dotIndex: 2
+    },
+    MAP_SELECT: {
+        id: 'map_select',
+        icon: '🗺️',
+        step: 'Pick a Map',
+        text: 'Press 4 or 6 to cycle between maps. Press 5 (Navi) to start the game!',
+        glowTarget: 'btn-key-5',
+        dots: 3,
+        dotIndex: 2
+    },
+    SETTINGS: {
+        id: 'settings',
+        icon: '⚙️',
+        step: 'Settings',
+        text: 'Navigate options with 2 / 8. Press 5 to toggle speed or wall mode.',
+        glowTarget: 'btn-key-5',
+        dots: 3,
+        dotIndex: 2
+    },
+    PLAYING: {
+        id: 'playing',
+        icon: '🐍',
+        step: 'Play!',
+        text: 'Steer the snake! Tap 2 (Up), 4 (Left), 6 (Right), 8 (Down). Eat the dots to grow!',
+        glowTarget: 'btn-key-2',
+        dots: 3,
+        dotIndex: 2
+    },
+    PAUSED: {
+        id: 'paused',
+        icon: '⏸️',
+        step: 'Paused',
+        text: 'Press 5 (Navi) to resume, or press C to exit to the main menu.',
+        glowTarget: 'btn-navi',
+        dots: 3,
+        dotIndex: 2
+    },
+    GAME_OVER: {
+        id: 'game_over',
+        icon: '💥',
+        step: 'Game Over',
+        text: 'Oops! Press 5 to continue. Did you beat the high score?',
+        glowTarget: 'btn-navi',
+        dots: 3,
+        dotIndex: 2
+    },
+    HIGH_SCORES: {
+        id: 'high_scores',
+        icon: '🏆',
+        step: 'High Scores',
+        text: 'Check your top scores. Press C to go back to the menu.',
+        glowTarget: 'btn-c',
+        dots: 3,
+        dotIndex: 2
+    },
+    HIGHSCORE_ENTRY: {
+        id: 'highscore_entry',
+        icon: '✏️',
+        step: 'Enter Your Name',
+        text: 'Press 2/8 to change a letter. Press 5 to move to the next character and save.',
+        glowTarget: 'btn-key-2',
+        dots: 3,
+        dotIndex: 2
+    },
+    INSTRUCTIONS: {
+        id: 'instructions',
+        icon: '📖',
+        step: 'How to Play',
+        text: 'Reading the instructions. Press C to go back when you\'re ready!',
+        glowTarget: 'btn-c',
+        dots: 3,
+        dotIndex: 2
+    }
+};
+
+let currentHintId = null;
+let hideHintTimer = null;
+let glowedElement = null;
+
+function isMobileView() {
+    return window.innerWidth <= 600;
+}
+
+function removePreviousGlow() {
+    if (glowedElement) {
+        glowedElement.classList.remove('key-glow');
+        glowedElement = null;
+    }
+}
+
+function showHint(hintDef, autoHideMs = 0) {
+    if (!isMobileView()) return;
+    if (!hintDef) return;
+
+    // Avoid re-triggering same hint immediately
+    if (currentHintId === hintDef.id) return;
+    currentHintId = hintDef.id;
+
+    // Clear any pending hide timer
+    if (hideHintTimer) {
+        clearTimeout(hideHintTimer);
+        hideHintTimer = null;
+    }
+
+    // Update content
+    hintIcon.textContent = hintDef.icon;
+    hintStep.textContent = hintDef.step;
+    hintText.textContent = hintDef.text;
+
+    // Build dots
+    hintDotsEl.innerHTML = '';
+    for (let i = 0; i < hintDef.dots; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'hint-dot' + (i === hintDef.dotIndex ? ' active' : '');
+        hintDotsEl.appendChild(dot);
+    }
+
+    // Apply glow to the suggested key
+    removePreviousGlow();
+    if (hintDef.glowTarget) {
+        const target = document.getElementById(hintDef.glowTarget);
+        if (target) {
+            target.classList.add('key-glow');
+            glowedElement = target;
+        }
+    }
+
+    // Animate in
+    hintBubble.classList.remove('visible');
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            hintBubble.classList.add('visible');
+        });
+    });
+
+    // Auto-hide for transient hints (like BOOTING)
+    if (autoHideMs > 0) {
+        hideHintTimer = setTimeout(() => {
+            hideHint();
+        }, autoHideMs);
+    }
+}
+
+function hideHint() {
+    hintBubble.classList.remove('visible');
+    removePreviousGlow();
+    currentHintId = null;
+}
+
+// Watch game state to update hints
+let lastState = null;
+setInterval(() => {
+    if (!isMobileView()) {
+        // If resizing to desktop, hide hint
+        if (hintBubble.classList.contains('visible')) hideHint();
+        return;
+    }
+
+    const cur = state.current;
+    if (cur === lastState) return;
+    lastState = cur;
+
+    switch (cur) {
+        case STATES.POWER_OFF:
+            showHint(HINTS.POWER_OFF);
+            break;
+        case STATES.BOOTING:
+            showHint(HINTS.BOOTING, 3000); // auto-hide after 3s
+            break;
+        case STATES.MAIN_MENU:
+            showHint(HINTS.MAIN_MENU, 5000);
+            break;
+        case STATES.MAP_SELECT:
+            showHint(HINTS.MAP_SELECT, 5000);
+            break;
+        case STATES.SETTINGS:
+            showHint(HINTS.SETTINGS, 5000);
+            break;
+        case STATES.PLAYING:
+            showHint(HINTS.PLAYING, 4000);
+            break;
+        case STATES.PAUSED:
+            showHint(HINTS.PAUSED);
+            break;
+        case STATES.GAME_OVER:
+            showHint(HINTS.GAME_OVER);
+            break;
+        case STATES.HIGH_SCORES:
+            showHint(HINTS.HIGH_SCORES, 4000);
+            break;
+        case STATES.HIGHSCORE_ENTRY:
+            showHint(HINTS.HIGHSCORE_ENTRY);
+            break;
+        case STATES.INSTRUCTIONS:
+            showHint(HINTS.INSTRUCTIONS, 4000);
+            break;
+    }
+}, 300);
+
+// Show power off hint immediately on load (mobile)
+if (isMobileView()) {
+    showHint(HINTS.POWER_OFF);
+}

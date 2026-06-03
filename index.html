@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Retro Nokia Snake Game Simulator. Relive the classic Nokia 3310 Snake game with authentic monochrome pixel graphics, monophonic sound effects, and customizable shells.">
     <title>Snack - Nokia 3310 Retro Game Simulator</title>
     <link rel="stylesheet" href="index.css">
@@ -66,6 +66,13 @@
 
         <!-- Main Phone Area -->
         <main class="phone-wrapper">
+            <!-- Subtle scroll indicator (mobile only) -->
+            <div class="mobile-scroll-hint" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+                scroll to see full phone
+            </div>
             <div class="nokia-3310 navy" id="phone-device">
                 <!-- Power button on top -->
                 <button class="power-btn" id="btn-power" title="Power On/Off" aria-label="Power Button"></button>
@@ -188,6 +195,16 @@
                 </div>
             </div>
         </main>
+    </div>
+
+    <!-- Mobile contextual instruction popup -->
+    <div class="mobile-hint" id="mobile-hint" aria-live="polite" aria-label="Instructions">
+        <div class="hint-bubble" id="hint-bubble">
+            <span class="hint-icon" id="hint-icon">📱</span>
+            <div class="hint-step" id="hint-step">Step 1</div>
+            <div class="hint-text" id="hint-text">Tap the power button to turn on!</div>
+            <div class="hint-dots" id="hint-dots"></div>
+        </div>
     </div>
 
     <!-- Background music / sfx controller script -->

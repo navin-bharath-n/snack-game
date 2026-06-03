@@ -64,6 +64,82 @@ body {
     }
 }
 
+/* ============================================
+   MOBILE LAYOUT (max-width: 600px)
+   - Hide sidebar, show only Nokia phone
+   - Scrollable view of the full phone
+   - Instruction popups pinned to viewport bottom
+   ============================================ */
+@media (max-width: 600px) {
+    body {
+        background: radial-gradient(ellipse at 60% 20%, #1a2a44 0%, #0a0f1a 70%);
+        /* Allow natural scrolling */
+        overflow-y: auto;
+        overflow-x: hidden;
+        height: auto;
+        min-height: 100dvh;
+    }
+
+    .app-container {
+        flex-direction: column;
+        gap: 0;
+        padding: 1.5rem 0 180px; /* bottom padding keeps content above hint bubble */
+        min-height: 100dvh;
+        align-items: center;
+        justify-content: flex-start;
+        position: relative;
+        overflow: visible;
+    }
+
+    /* Hide the sidebar entirely on mobile */
+    .sidebar {
+        display: none;
+    }
+
+    /* Phone wrapper: natural flow, centered */
+    .phone-wrapper {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        perspective: 800px;
+        padding-top: 0.5rem;
+    }
+
+
+    /* Scale down phone to fit small screens */
+    .nokia-3310 {
+        width: 285px;
+        height: auto;
+        border-radius: 36px 36px 50px 50px;
+        padding: 14px 18px;
+    }
+
+    .keypad-alpha {
+        column-gap: 12px;
+        row-gap: 10px;
+    }
+
+    .alpha-key {
+        height: 38px;
+    }
+
+    .nav-key {
+        height: 40px;
+    }
+
+    .navi-button {
+        height: 44px;
+    }
+
+    .screen-frame {
+        padding: 10px 14px;
+        margin-bottom: 14px;
+    }
+}
+
+
 /* Sidebar Customizer Panel */
 .sidebar {
     background-color: var(--bg-card);
@@ -620,4 +696,169 @@ kbd {
     color: #374151;
     position: absolute;
     bottom: 2px;
+}
+
+/* ============================================
+   CONTEXTUAL INSTRUCTION POPUP (Mobile)
+   ============================================ */
+.mobile-hint {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    display: none;
+    pointer-events: none;
+}
+
+@media (max-width: 600px) {
+    .mobile-hint {
+        display: block;
+        /* Respect notches / home bars on iOS/Android */
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+}
+
+/* Scroll indicator that appears at the top on mobile */
+.mobile-scroll-hint {
+    display: none;
+}
+@media (max-width: 600px) {
+    .mobile-scroll-hint {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 6px 0 0;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.7rem;
+        color: rgba(148, 163, 184, 0.6);
+        letter-spacing: 0.04rem;
+        animation: fade-in-down 1s 1s ease both;
+    }
+    .mobile-scroll-hint svg {
+        width: 14px;
+        height: 14px;
+        opacity: 0.5;
+        animation: bounce-down 1.5s ease-in-out infinite;
+    }
+}
+@keyframes fade-in-down {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes bounce-down {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(4px); }
+}
+
+.hint-bubble {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 16px;
+    padding: 14px 20px;
+    min-width: 240px;
+    max-width: 300px;
+    box-shadow:
+        0 0 0 1px rgba(56, 189, 248, 0.1),
+        0 8px 32px rgba(0, 0, 0, 0.6),
+        0 0 20px rgba(56, 189, 248, 0.15);
+    opacity: 0;
+    transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+    text-align: center;
+}
+
+.hint-bubble.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* Caret pointing DOWN (bubble is at bottom, arrow signals content above) */
+.hint-bubble::before {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    top: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 8px solid rgba(56, 189, 248, 0.4);
+    border-bottom: none;
+}
+
+.hint-step {
+    font-size: 0.65rem;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08rem;
+    color: var(--accent);
+    margin-bottom: 4px;
+    opacity: 0.7;
+}
+
+.hint-text {
+    font-size: 0.9rem;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 500;
+    color: #f1f5f9;
+    line-height: 1.4;
+}
+
+.hint-icon {
+    font-size: 1.4rem;
+    margin-bottom: 6px;
+    display: block;
+    animation: hint-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes hint-pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.15); opacity: 0.75; }
+}
+
+/* Progress dots */
+.hint-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.hint-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(56, 189, 248, 0.25);
+    transition: background 0.3s;
+}
+
+.hint-dot.active {
+    background: var(--accent);
+    box-shadow: 0 0 6px var(--accent);
+}
+
+/* Highlighted button glow (for tutorial) */
+.key-glow {
+    animation: key-highlight 1s ease-in-out infinite alternate !important;
+    box-shadow:
+        0 0 0 3px rgba(56, 189, 248, 0.6),
+        0 0 16px rgba(56, 189, 248, 0.5),
+        0 4px 6px rgba(0,0,0,0.5),
+        inset 0 1.5px 2px rgba(255,255,255,0.4) !important;
+}
+
+@keyframes key-highlight {
+    from { box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.5), 0 0 10px rgba(56, 189, 248, 0.3), 0 4px 6px rgba(0,0,0,0.5), inset 0 1.5px 2px rgba(255,255,255,0.4); }
+    to   { box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.8), 0 0 24px rgba(56, 189, 248, 0.6), 0 4px 6px rgba(0,0,0,0.5), inset 0 1.5px 2px rgba(255,255,255,0.4); }
 }
